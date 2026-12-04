@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flood Sensor Node – ESP8266 Circuit Diagram</title>
+<style>
+:root{--bg:#f3f6fa;--card:#fff;--ink:#14202e;--mute:#5b6b7d;--line:#cfd8e3;--accent:#0a7ea4;--red:#d93025;--blk:#33414f;--grn:#1f9d55;--yel:#d68a00;--blu:#2563eb;--pur:#8e44ad;--fill:#eef3f8;--board:#0b4f6c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d141c;--card:#16212d;--ink:#e6edf5;--mute:#8fa1b4;--line:#33475b;--accent:#3ec1ee;--red:#ff6b5e;--blk:#9fb0c2;--grn:#4cd48a;--yel:#ffc04d;--blu:#6ea0ff;--pur:#c58be0;--fill:#1d2b3a;--board:#0e5a7d}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1050px;margin:0 auto;padding:16px;display:grid;gap:16px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0 0 10px}
+.sub{color:var(--mute);font-size:13px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.scroll{overflow-x:auto}
+svg{display:block;min-width:760px;width:100%;height:auto}
+svg text{font-family:system-ui,sans-serif;fill:var(--ink)}
+.box{fill:var(--fill);stroke:var(--line);stroke-width:1.5}
+.t{font-size:12px}.s{font-size:10.5px;fill:var(--mute)}.b{font-weight:700}
+.w{fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:7 5;animation:fl 1.1s linear infinite}@keyframes fl{to{stroke-dashoffset:-12}}@media (prefers-reduced-motion:reduce){.w{animation:none}}
+.ctrl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:10px}.ctrl input{flex:1;min-width:160px;accent-color:var(--accent)}
+button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:5px 12px;border-radius:8px;cursor:pointer}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.chips span{padding:4px 12px;border-radius:99px;border:1px solid var(--line);font-size:13px;color:var(--mute)}.chips span.on{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.kv div{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.kv small{color:var(--mute);display:block;font-size:12px}.kv b{font-size:20px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--mute)}
+code,pre{font-family:ui-monospace,Menlo,Consolas,monospace}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;overflow-x:auto;font-size:12px;margin:0}
+.note{border-left:4px solid var(--yel);background:var(--bg);padding:8px 12px;border-radius:6px;margin:6px 0;font-size:14px}
+.chip{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+</style>
+</head>
+<body>
+<main>
+<div>
+  <h1>Flood Sensor Node · Circuit Diagram</h1>
+  <div class="sub">ESP8266 (NodeMCU) + ultrasonic river level + rain gauge + soil moisture + BME280 · solar powered, deep-sleep</div>
+</div>
+
+<section class="card">
+  <h2>Live working simulation</h2>
+  <div class="ctrl"><label for="rn"><b>Rainfall:</b> <span id="rnv">25</span> mm/hr</label><input id="rn" type="range" min="0" max="120" value="25"><button data-r="0">Dry</button><button data-r="50">Heavy</button><button data-r="110">Cloudburst</button></div>
+  <div class="scroll"><svg id="sim" viewBox="0 0 800 340" role="img" aria-label="Animated flood node simulation">
+    <rect width="800" height="340" rx="10" fill="var(--fill)"/>
+    <g fill="var(--line)"><ellipse cx="90" cy="55" rx="60" ry="22"/><ellipse cx="150" cy="48" rx="55" ry="26"/><ellipse cx="200" cy="58" rx="45" ry="20"/></g>
+    <g id="drops" stroke="var(--blu)" stroke-width="2" stroke-linecap="round"></g>
+    <rect x="0" y="300" width="800" height="40" fill="var(--line)" opacity=".6"/>
+    <rect x="0" y="250" width="270" height="90" fill="var(--line)" opacity=".6"/><rect x="560" y="250" width="240" height="90" fill="var(--line)" opacity=".6"/>
+    <rect id="water" x="270" y="250" width="290" height="90" fill="var(--accent)" opacity=".55"/>
+    <line x1="270" x2="560" y1="220" y2="220" stroke="var(--red)" stroke-dasharray="6 4"/><text x="566" y="216" class="s" style="fill:var(--red)">danger 400 cm</text>
+    <rect x="250" y="150" width="350" height="10" rx="3" fill="var(--blk)"/><rect x="280" y="160" width="8" height="90" fill="var(--blk)"/><rect x="560" y="160" width="8" height="90" fill="var(--blk)"/>
+    <rect x="407" y="160" width="16" height="14" rx="3" fill="var(--grn)"/><text x="415" y="190" class="s" text-anchor="middle">JSN-SR04T</text>
+    <ellipse id="wave" cx="415" cy="180" rx="16" ry="4" fill="none" stroke="var(--yel)" stroke-width="2" opacity="0"/>
+    <rect x="600" y="105" width="110" height="45" rx="6" fill="var(--board)"/><text x="655" y="125" class="s" text-anchor="middle" style="fill:#fff">ESP8266</text><text id="stt" x="655" y="141" class="s" text-anchor="middle" style="fill:#cfe6f0">sleep</text>
+    <circle id="led" cx="700" cy="113" r="4" fill="#555"/>
+    <line x1="423" y1="167" x2="600" y2="130" stroke="var(--yel)" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <g id="wifi" fill="none" stroke="var(--accent)" stroke-width="2" opacity="0"><path d="M670 95a22 22 0 0 1 30 0"/><path d="M676 86a32 32 0 0 1 44 0"/></g>
+    <rect id="srv" x="715" y="20" width="75" height="46" rx="8" fill="var(--card)" stroke="var(--ok,#1f9d55)" stroke-width="2"/><text x="752" y="39" class="s b" text-anchor="middle">AI server</text><text id="srvt" x="752" y="55" class="s" text-anchor="middle">normal</text>
+    <circle id="pkt" r="5" fill="var(--yel)" cx="700" cy="108" opacity="0"/>
+    <polygon points="70,200 130,200 115,226 85,226" fill="var(--blk)"/><g id="bucket" style="transform-origin:100px 262px;transition:transform .18s"><path d="M82 232h36l-4 28H86z" fill="var(--accent)"/></g><rect x="80" y="262" width="40" height="4" fill="var(--blk)"/><text x="100" y="284" class="s" text-anchor="middle">rain gauge</text>
+    <rect x="188" y="262" width="14" height="36" fill="var(--blk)"/><rect id="soilf" x="190" y="296" width="10" height="0" fill="var(--grn)"/><text x="195" y="318" class="s" text-anchor="middle">soil probe</text>
+  </svg></div>
+  <div class="chips" id="chips"><span>1 Deep sleep</span><span>2 Wake + Wi-Fi</span><span>3 Measure (ultrasonic)</span><span>4 Transmit (MQTT)</span></div>
+  <div class="kv"><div><small>Water level</small><b id="vL">–</b></div><div><small>Sensor distance</small><b id="vD">–</b></div><div><small>Rain (tips × 0.2 mm)</small><b id="vR">0.0 mm</b></div><div><small>Soil moisture</small><b id="vS">–</b></div><div><small>Packets sent</small><b id="vP">0</b></div></div>
+  <div class="sub" style="margin-top:8px">Time is compressed: the real node wakes every 60 s, here one cycle takes about 6 s. Raise the rainfall and watch the level climb past the danger line.</div>
+</section>
+
+<section class="card">
+  <h2>Wiring diagram</h2>
+  <div class="scroll">
+  <svg viewBox="0 0 900 520" role="img" aria-label="Wiring diagram of ESP8266 flood node">
+    <!-- POWER CHAIN -->
+    <text x="20" y="22" class="t b">POWER</text>
+    <rect class="box" x="20" y="62" width="170" height="54" rx="8"/><text x="105" y="84" class="t b" text-anchor="middle">MT3608 boost</text><text x="105" y="102" class="s" text-anchor="middle">3.7V → 5V, 1A</text>
+    <rect class="box" x="20" y="142" width="170" height="46" rx="8"/><text x="105" y="162" class="t b" text-anchor="middle">18650 Li-ion</text><text x="105" y="178" class="s" text-anchor="middle">3.7V 2600mAh</text>
+    <rect class="box" x="20" y="212" width="170" height="46" rx="8"/><text x="105" y="232" class="t b" text-anchor="middle">TP4056 charger</text><text x="105" y="248" class="s" text-anchor="middle">with protection (DW01)</text>
+    <rect class="box" x="20" y="280" width="170" height="40" rx="8"/><text x="105" y="298" class="t b" text-anchor="middle">Solar panel 6V 2W</text><text x="105" y="312" class="s" text-anchor="middle">→ IN+ / IN−</text>
+    <path class="w" d="M105 280V258M105 212V188M105 142V116" style="stroke:var(--red)"/>
+    <!-- 5V to VIN -->
+    <path class="w" d="M190 90H330" style="stroke:var(--red)"/><text x="200" y="82" class="s">5V</text>
+    <path class="w" d="M190 105H250V130H330" style="stroke:var(--blk)"/><text x="262" y="124" class="s">GND</text>
+
+    <!-- BOARD -->
+    <rect x="330" y="40" width="200" height="440" rx="12" fill="var(--board)"/>
+    <text x="430" y="64" text-anchor="middle" class="t b" style="fill:#fff">NodeMCU ESP8266</text>
+    <text x="430" y="82" text-anchor="middle" class="s" style="fill:#cfe6f0">ESP-12E · Wi-Fi 2.4 GHz</text>
+    <g class="t" style="fill:#fff">
+      <text x="340" y="94" style="fill:#fff">VIN</text><text x="340" y="134" style="fill:#fff">GND</text>
+      <text x="340" y="334" style="fill:#fff">D0 (GPIO16)</text><text x="340" y="374" style="fill:#fff">RST</text><text x="340" y="434" style="fill:#fff">A0</text>
+      <text x="520" y="84" text-anchor="end" style="fill:#fff">3V3</text><text x="520" y="114" text-anchor="end" style="fill:#fff">GND</text>
+      <text x="520" y="154" text-anchor="end" style="fill:#fff">D1 (SCL)</text><text x="520" y="184" text-anchor="end" style="fill:#fff">D2 (SDA)</text>
+      <text x="520" y="234" text-anchor="end" style="fill:#fff">D5 (TRIG)</text><text x="520" y="274" text-anchor="end" style="fill:#fff">D6 (ECHO)</text>
+      <text x="520" y="334" text-anchor="end" style="fill:#fff">D7 (GPIO13)</text><text x="520" y="394" text-anchor="end" style="fill:#fff">GND</text>
+    </g>
+    <!-- deep sleep jumper -->
+    <path class="w" d="M330 330H300V370H330" style="stroke:var(--pur)"/><text x="196" y="352" class="s" style="fill:var(--pur)">D0 ↔ RST (deep-sleep wake)</text>
+
+    <!-- SOIL -->
+    <rect class="box" x="20" y="400" width="200" height="64" rx="8"/><text x="120" y="420" class="t b" text-anchor="middle">Capacitive soil probe v1.2</text>
+    <text x="30" y="438" class="s">VCC → 3V3</text><text x="30" y="452" class="s">GND → GND</text><text x="130" y="445" class="s">AOUT →</text>
+    <path class="w" d="M220 430H330" style="stroke:var(--grn)"/>
+
+    <!-- BME280 -->
+    <rect class="box" x="650" y="60" width="230" height="140" rx="8"/><text x="765" y="80" class="t b" text-anchor="middle">BME280 (I²C 0x76)</text>
+    <text x="662" y="100" class="s">temp · humidity · pressure</text>
+    <text x="662" y="115" class="s">(storm-front pressure drops)</text>
+    <text x="662" y="130" class="s">VCC 3V3 · GND · SCL · SDA</text>
+    <path class="w" d="M530 80H600V135H650" style="stroke:var(--red)"/><path class="w" d="M530 110H615V150H650" style="stroke:var(--blk)"/>
+    <path class="w" d="M530 150H630V165H650" style="stroke:var(--blu)"/><path class="w" d="M530 180H640V180H650" style="stroke:var(--yel)"/>
+    <text x="600" y="160" class="s" style="fill:var(--blu)">SCL</text><text x="592" y="194" class="s" style="fill:var(--yel)">SDA</text>
+
+    <!-- JSN-SR04T -->
+    <rect class="box" x="650" y="215" width="230" height="100" rx="8"/><text x="765" y="235" class="t b" text-anchor="middle">JSN-SR04T (waterproof)</text>
+    <text x="662" y="253" class="s">Mounted under bridge / pole</text>
+    <text x="662" y="268" class="s">5V ← MT3608 5V · GND ← common</text>
+    <text x="662" y="283" class="s">Range 25 cm – 6 m</text>
+    <path class="w" d="M530 230H650" style="stroke:var(--grn)"/>
+    <path class="w" d="M530 270H565" style="stroke:var(--yel)"/>
+    <rect x="565" y="262" width="34" height="16" rx="3" class="box"/><text x="582" y="274" class="s" text-anchor="middle">1k</text>
+    <path class="w" d="M599 270H650" style="stroke:var(--yel)"/>
+    <rect x="603" y="288" width="34" height="16" rx="3" class="box"/><text x="620" y="300" class="s" text-anchor="middle">2k</text>
+    <path class="w" d="M620 270V288M620 304V312H640" style="stroke:var(--blk)"/><text x="565" y="254" class="s" style="fill:var(--yel)">ECHO divider 5V→3.3V</text>
+
+    <!-- RAIN -->
+    <rect class="box" x="650" y="325" width="230" height="86" rx="8"/><text x="765" y="345" class="t b" text-anchor="middle">Tipping-bucket rain gauge</text>
+    <text x="662" y="363" class="s">Reed switch, 1 tip = 0.2 mm</text>
+    <text x="662" y="378" class="s">Pin A → D7 (INPUT_PULLUP)</text>
+    <text x="662" y="393" class="s">Pin B → GND  (interrupt on FALLING)</text>
+    <path class="w" d="M530 330H650" style="stroke:var(--grn)"/><path class="w" d="M530 394H590V390H650" style="stroke:var(--blk)"/>
+
+    <!-- legend -->
+    <g class="s"><rect x="560" y="440" width="10" height="10" fill="var(--red)"/><text x="575" y="449">Power</text><rect x="620" y="440" width="10" height="10" fill="var(--blk)"/><text x="635" y="449">GND</text><rect x="675" y="440" width="10" height="10" fill="var(--yel)"/><text x="690" y="449">Signal</text><rect x="740" y="440" width="10" height="10" fill="var(--blu)"/><text x="755" y="449">I²C clock</text></g>
+    <text x="560" y="475" class="s">Optional: SIM800L GSM on D3/D4 (UART) for no-Wi-Fi areas</text>
+  </svg>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Pin connections</h2>
+  <div class="scroll"><table>
+    <tr><th>Component</th><th>Component pin</th><th>NodeMCU pin</th><th>Note</th></tr>
+    <tr><td>MT3608 boost</td><td>OUT+ / OUT−</td><td>VIN / GND</td><td>Set output to 5.0 V before connecting</td></tr>
+    <tr><td>BME280</td><td>SCL / SDA</td><td>D1 / D2</td><td>VCC to 3V3</td></tr>
+    <tr><td>JSN-SR04T</td><td>TRIG</td><td>D5 (GPIO14)</td><td>Powered at 5 V</td></tr>
+    <tr><td>JSN-SR04T</td><td>ECHO</td><td>D6 (GPIO12)</td><td><b>Through 1k / 2k divider</b>, echo is 5 V</td></tr>
+    <tr><td>Rain gauge</td><td>Reed switch</td><td>D7 (GPIO13) + GND</td><td>Software debounce 200 ms</td></tr>
+    <tr><td>Soil probe</td><td>AOUT</td><td>A0</td><td>Only ADC on ESP8266 (0–1 V range on bare chip, NodeMCU divider gives 0–3.3 V)</td></tr>
+    <tr><td>Deep sleep</td><td>:</td><td>D0 ↔ RST</td><td>Remove jumper while flashing</td></tr>
+  </table></div>
+  <div class="note"><b>ESP8266 vs ESP32:</b> the ESP8266 has just one analog pin, so you can't add a battery-voltage monitor and a second soil probe. An ESP32 gives you more ADC channels, LoRa support over SPI and better deep-sleep power, so use it for the real deployment. The wiring above maps over almost one-to-one.</div>
+</section>
+
+<section class="card">
+  <h2>Bill of materials</h2>
+  <div class="scroll"><table>
+    <tr><th>Qty</th><th>Part</th><th>Purpose</th></tr>
+    <tr><td>1</td><td>NodeMCU ESP8266 (or ESP32 DevKit)</td><td>Controller + Wi-Fi</td></tr>
+    <tr><td>1</td><td>JSN-SR04T waterproof ultrasonic</td><td>River water level</td></tr>
+    <tr><td>1</td><td>Tipping-bucket rain gauge (reed type)</td><td>Rainfall intensity</td></tr>
+    <tr><td>1</td><td>Capacitive soil moisture sensor v1.2</td><td>Soil saturation</td></tr>
+    <tr><td>1</td><td>BME280 breakout</td><td>Pressure, temperature, humidity</td></tr>
+    <tr><td>1</td><td>6 V 2 W solar panel, TP4056 (with protection), 18650 cell, MT3608</td><td>Autonomous power</td></tr>
+    <tr><td>1 each</td><td>1 kΩ and 2 kΩ resistors, IP65 enclosure, cable glands</td><td>Echo divider, weatherproofing</td></tr>
+    <tr><td>optional</td><td>SIM800L GSM module</td><td>Backup uplink without Wi-Fi</td></tr>
+  </table></div>
+</section>
+
+<section class="card">
+  <h2>Firmware sketch (Arduino, ESP8266)</h2>
+<pre>#include &lt;ESP8266WiFi.h&gt;
+#include &lt;PubSubClient.h&gt;
+#include &lt;Adafruit_BME280.h&gt;
+
+const int TRIG = D5, ECHO = D6, RAIN = D7;
+const float MOUNT_HEIGHT_CM = 600;          // sensor height above river bed
+volatile uint8_t tips = 0;
+Adafruit_BME280 bme;
+WiFiClient net; PubSubClient mqtt(net);
+
+void IRAM_ATTR onTip() { static uint32_t last; if (millis()-last &gt; 200) { tips++; last = millis(); } }
+
+float waterLevelCm() {
+  digitalWrite(TRIG, LOW); delayMicroseconds(2);
+  digitalWrite(TRIG, HIGH); delayMicroseconds(10); digitalWrite(TRIG, LOW);
+  float dist = pulseIn(ECHO, HIGH, 30000) * 0.0343 / 2;
+  return MOUNT_HEIGHT_CM - dist;
+}
+
+void setup() {
+  pinMode(TRIG, OUTPUT); pinMode(ECHO, INPUT); pinMode(RAIN, INPUT_PULLUP);
+  attachInterrupt(digitalPinToInterrupt(RAIN), onTip, FALLING);
+  bme.begin(0x76);
+  WiFi.begin("SSID", "PASS");
+  while (WiFi.status() != WL_CONNECTED) delay(200);
+  mqtt.setServer("broker.example.com", 1883);
+  mqtt.connect("node-N2");
+
+  int soil = map(analogRead(A0), 780, 380, 0, 100);   // calibrate dry / wet
+  char msg[160];
+  snprintf(msg, sizeof(msg),
+    "{\"level_cm\":%.1f,\"rain_mm\":%.1f,\"soil\":%d,\"hpa\":%.1f,\"t\":%.1f}",
+    waterLevelCm(), tips * 0.2, soil, bme.readPressure()/100.0, bme.readTemperature());
+  mqtt.publish("flood/N2/telemetry", msg);
+  mqtt.loop(); delay(100);
+  ESP.deepSleep(60e6);                      // wake every 60 s (D0 → RST)
+}
+void loop() {}</pre>
+  <div class="note">Rain tips are lost during deep sleep on the ESP8266 (RAM resets). For real use, either stay awake while it is raining or use an ESP32 with <code>RTC_DATA_ATTR</code> and ext0 wake-up on the rain pin.</div>
+</section>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+let rain=25,level=150,tips=0,sent=0,ph=0,pt=0,tipT=0,flip=0,meas=null,last=performance.now();
+const PH=[2.2,.8,1.6,1.2],STT=['sleep','wifi on','measuring','sending'],LED=['#555','#e6b800','#3b82f6','#22c55e'];
+const drops=[];for(let i=0;i<45;i++){const l=document.createElementNS(NS,'line');l.setAttribute('x1',0);l.setAttribute('x2',0);$('drops').appendChild(l);drops.push({l,x:30+Math.random()*560,y:Math.random()*250,v:200+Math.random()*150})}
+function setRain(v){rain=+v;$('rn').value=v;$('rnv').textContent=v}
+$('rn').oninput=e=>setRain(e.target.value);
+document.querySelectorAll('button[data-r]').forEach(b=>b.onclick=()=>setRain(b.dataset.r));
+function tick(now){
+ const dt=Math.min(.1,(now-last)/1000);last=now;
+ level+=((110+rain*2.8)-level)*dt*.4;
+ const sy=340-level*.3;$('water').setAttribute('y',sy);$('water').setAttribute('height',340-sy);
+ const n=Math.round(rain/120*45);
+ drops.forEach((d,i)=>{if(i<n){d.y+=d.v*dt;if(d.y>(d.x>270&&d.x<560?sy:300))d.y=70;d.l.setAttribute('x1',d.x);d.l.setAttribute('x2',d.x-3);d.l.setAttribute('y1',d.y);d.l.setAttribute('y2',d.y+9);d.l.style.display=''}else d.l.style.display='none'});
+ if(rain>0){tipT+=dt;if(tipT>30/rain){tipT=0;tips++;flip^=1;$('bucket').style.transform='rotate('+(flip?14:-14)+'deg)'}}
+ const soil=Math.min(100,Math.round(35+level/6));$('soilf').setAttribute('height',soil*.34);$('soilf').setAttribute('y',298-soil*.34);
+ pt+=dt;if(pt>=PH[ph]){pt=0;ph=(ph+1)%4;if(ph===2)meas=null;if(ph===0){sent++;$('vP').textContent=sent}}
+ const p=pt/PH[ph];
+ $('stt').textContent=STT[ph];$('led').setAttribute('fill',LED[ph]);
+ $('wifi').setAttribute('opacity',ph===1||ph===3?(.4+.6*Math.abs(Math.sin(now/120))):0);
+ const w=$('wave');
+ if(ph===2){const top=180,bot=sy,y=p<.5?top+(bot-top)*p*2:bot-(bot-top)*(p-.5)*2;w.setAttribute('cy',y);w.setAttribute('opacity',1);w.setAttribute('stroke',p<.5?'#e6b800':'#22c55e');if(p>.5&&meas===null){meas=level+(Math.random()-.5)*3;$('vL').textContent=Math.round(meas)+' cm';$('vD').textContent=Math.round(600-meas)+' cm';$('vS').textContent=soil+'%'}}else w.setAttribute('opacity',0);
+ const pk=$('pkt');
+ if(ph===3){pk.setAttribute('opacity',1);pk.setAttribute('cx',700+(745-700)*p);pk.setAttribute('cy',108-(108-66)*p)}else pk.setAttribute('opacity',0);
+ $('vR').textContent=(tips*.2).toFixed(1)+' mm';
+ const L=meas??level,st=$('srv');
+ if(L>400){st.setAttribute('stroke','#d93025');$('srvt').textContent='FLOOD ALERT: SMS sent'}
+ else if(L>300){st.setAttribute('stroke','#e69a00');$('srvt').textContent='warning issued'}
+ else{st.setAttribute('stroke','#1f9d55');$('srvt').textContent='normal'}
+ [...$('chips').children].forEach((c,i)=>c.classList.toggle('on',i===ph));
+ requestAnimationFrame(tick)}
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
